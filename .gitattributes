@@ -7,3 +7,4 @@
 scripts/files/share-web text eol=lf
 *.png binary
 *.jpg binary
+*.min.js -text

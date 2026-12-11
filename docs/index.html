@@ -665,11 +665,19 @@ https://github.com/Rcsafter/V50-F50-Carplay-box-mu300
     <tr><td>车内共享</td><td>手机车机直接播盘里的电影，支持拖进度条</td><td>本教程作者</td></tr>
     <tr><td>HTTPS</td><td>把域名证书接到路由后台和各项服务上（没域名就自签兜底）</td><td>本教程作者</td></tr>
     <tr><td>DashPlay 投屏（开关）</td><td>确认在、设开机自启、查状态，不改本体</td><td><strong>抖音「一只小黑狗」</strong></td></tr>
-    <tr><td>悬浮视频窗</td><td>车机画面右下角一个可拖动圆钮，点开看网页或本地视频</td><td>本教程作者（叠加在 DashPlay 上）</td></tr>
+    <tr><td>悬浮视频窗</td><td>车机画面右下角一个可拖动圆钮，点开看网页或本地视频。红果、B站、抖音可贴网址；直播贴 m3u8 直链</td><td>本教程作者（叠加在 DashPlay 上）</td></tr>
     <tr><td>开机查流量</td><td>自动发「查流量」，回复推到微信（约 0.1 元/条）</td><td>本教程作者</td></tr>
     <tr><td>外网隧道</td><td>挂公网域名，人在外地也能看（要自己的凭据）</td><td>本教程作者</td></tr>
     <tr><td>AI 助手检查</td><td>核密钥权限、看进程和日志</td><td>本教程作者</td></tr>
   </table>
+
+  <div class="box info">
+    <span class="lab">悬浮窗能播什么</span>
+    <p><strong>能直接贴网址的</strong>：红果短剧（<code>hongguoduanju.com</code>）、B站、优酷、芒果这类没设嵌入限制的站点。输入框里只打「<strong>红果</strong>」两个字也行，会自动打开首页。</p>
+    <p><strong>抖音</strong>能加载，但它会先弹一次<strong>滑块验证</strong>，用手指拖过去、再登录账号就能看。这不是我们拦的，是抖音自己的反爬，绕不过去。</p>
+    <p><strong>直播</strong>：贴 m3u8 直播流地址，会切到原生播放器（支持 HLS，低延迟）。flv 直链多数车机浏览器不认，优先找 m3u8。抖音的直播流地址要签名、几小时就过期，所以不做内置。</p>
+    <p><strong>播不了多半是对方网站不让嵌</strong>，比如抖音以外的部分站点会在响应头里直接写 <code>X-Frame-Options: DENY</code>，这种情况只能换源。</p>
+  </div>
 
   <div class="box info">
     <span class="lab">装哪些你说了算</span>

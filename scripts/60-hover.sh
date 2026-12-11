@@ -14,6 +14,10 @@ SW=/usr/bin/dashplay-switch
 INJ=/usr/bin/playport-video-inject
 HUD=/etc/dashplay-hud
 CRON_LINE="*/5 * * * * $INJ >/dev/null 2>&1"
+# 素材目录各镜像不一样（/etc/dashplay-hud 或 /etc/dashplay-hud-video），
+# 直接从注入器里读它自己认的 PARTS，读不到才退回默认值
+_parts=$(sed -n 's/^PARTS[[:space:]]*=[[:space:]]*"\(.*\)"/\1/p' "$INJ" 2>/dev/null | head -n1)
+[ -n "$_parts" ] && HUD="$_parts"
 
 step "检查前提"
 if [ ! -d /opt/dashplay ]; then
@@ -47,19 +51,28 @@ else
 fi
 
 step "素材"
-if [ -d "$HUD" ] && [ -f "$HUD/markup.html" ]; then
-	ok "$HUD 已有素材"
+if [ "$DRY" = 1 ]; then
+	info "(dry) 复制 video-parts -> $HUD"
 else
-	if [ "$DRY" = 1 ]; then
-		info "(dry) 复制 video-parts -> $HUD"
+	if [ -f "$HUD/script.html" ]; then
+		bk="$HUD.bak-$(date +%m%d%H%M)"
+		cp -rf "$HUD" "$bk" 2>/dev/null && info "旧版已备份：$bk"
+	fi
+	mkdir -p "$HUD"
+	if cp -f "$BASE/scripts/files/video-parts/"*.html "$HUD"/ 2>/dev/null; then
+		ok "已更新 $HUD（markup / style / script）"
 	else
-		mkdir -p "$HUD"
-		cp -f "$BASE/scripts/files/video-parts/"*.html "$HUD"/ 2>/dev/null
-		ok "已放入 $HUD（markup / style / script）"
-		# 注入器在 /etc/dashplay-hud 丢失时会从持久分区自愈，这里同步备一份
-		if [ -d /mnt/mu300-disk ]; then
-			cp -rf "$HUD" /mnt/mu300-disk/dashplay-hud.d 2>/dev/null && info "已备份到 /mnt/mu300-disk/dashplay-hud.d"
-		fi
+		warn "素材复制失败，检查 $BASE/scripts/files/video-parts/"
+	fi
+	# 直播流播放组件（m3u8）：放到车机页面静态目录，页面按 /hls.min.js 加载
+	DIST=$(sed -n 's/^DIST[[:space:]]*=[[:space:]]*"\(.*\)"/\1/p' "$INJ" 2>/dev/null | head -n1)
+	[ -n "$DIST" ] || DIST=/opt/dashplay/playport/web/dist
+	if [ -f "$BASE/scripts/files/hls.min.js" ] && [ -d "$DIST" ]; then
+		cp -f "$BASE/scripts/files/hls.min.js" "$DIST/hls.min.js" && ok "直播组件：$DIST/hls.min.js"
+	fi
+	# 注入器在 /etc 丢失时会从持久分区自愈，这里同步备一份
+	if [ -d /mnt/mu300-disk ]; then
+		cp -rf "$HUD" /mnt/mu300-disk/dashplay-hud.d 2>/dev/null && info "已备份到 /mnt/mu300-disk/dashplay-hud.d"
 	fi
 fi
 
@@ -94,6 +107,8 @@ else
 fi
 
 step "立即注入一次"
+# 先还原掉旧注入，否则注入器看到已有标记会直接跳过，新版永远不生效
+run "$INJ --restore >/dev/null 2>&1"
 run "$INJ >/dev/null 2>&1"
 
 if [ "$DRY" = 1 ]; then
